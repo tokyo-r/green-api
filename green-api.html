@@ -1,0 +1,826 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GREEN API Console</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0e0a;
+    --surface: #111711;
+    --card: #151e15;
+    --border: #1e2e1e;
+    --green: #00e676;
+    --green-dim: #00e67622;
+    --green-mid: #00e67644;
+    --green-glow: #00e676cc;
+    --text: #e8f5e8;
+    --muted: #5a7a5a;
+    --accent: #69ff47;
+    --danger: #ff5252;
+    --warn: #ffeb3b;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'JetBrains Mono', monospace;
+    min-height: 100vh;
+    overflow-x: hidden;
+    position: relative;
+  }
+
+  /* Animated grid background */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(var(--border) 1px, transparent 1px),
+      linear-gradient(90deg, var(--border) 1px, transparent 1px);
+    background-size: 48px 48px;
+    opacity: 0.4;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* Radial green glow */
+  body::after {
+    content: '';
+    position: fixed;
+    top: -30%;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 800px;
+    height: 600px;
+    background: radial-gradient(ellipse, #00e67611 0%, transparent 70%);
+    pointer-events: none;
+    z-index: 0;
+    animation: pulseGlow 6s ease-in-out infinite;
+  }
+
+  @keyframes pulseGlow {
+    0%, 100% { opacity: 0.6; transform: translateX(-50%) scale(1); }
+    50% { opacity: 1; transform: translateX(-50%) scale(1.1); }
+  }
+
+  .container {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 48px 24px 80px;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* Header */
+  header {
+    text-align: center;
+    margin-bottom: 56px;
+    animation: fadeDown 0.7s ease both;
+  }
+
+  .logo-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    margin-bottom: 12px;
+  }
+
+  .logo-icon {
+    width: 44px;
+    height: 44px;
+    background: var(--green);
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 0 24px var(--green-glow);
+    flex-shrink: 0;
+  }
+
+  .logo-icon svg { width: 26px; height: 26px; }
+
+  h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(28px, 5vw, 42px);
+    font-weight: 800;
+    letter-spacing: -1px;
+    color: var(--text);
+  }
+
+  h1 span { color: var(--green); }
+
+  .subtitle {
+    color: var(--muted);
+    font-size: 13px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    margin-top: 6px;
+  }
+
+  /* Status bar */
+  .status-bar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 20px;
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  .status-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--muted);
+    transition: all 0.4s;
+  }
+
+  .status-dot.connected { background: var(--green); box-shadow: 0 0 8px var(--green); animation: blink 2s infinite; }
+  .status-dot.error { background: var(--danger); box-shadow: 0 0 8px var(--danger); }
+
+  @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
+
+  /* Card */
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 28px;
+    margin-bottom: 20px;
+    position: relative;
+    overflow: hidden;
+    animation: fadeUp 0.6s ease both;
+  }
+
+  .card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--green-mid), transparent);
+  }
+
+  .card:nth-child(2) { animation-delay: 0.1s; }
+  .card:nth-child(3) { animation-delay: 0.2s; }
+  .card:nth-child(4) { animation-delay: 0.3s; }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes fadeDown {
+    from { opacity: 0; transform: translateY(-16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .card-label {
+    font-family: 'Syne', sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--green);
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .card-label::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  /* Input grid */
+  .input-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+
+  @media (max-width: 600px) { .input-grid { grid-template-columns: 1fr; } }
+
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  label {
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  input {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 16px;
+    color: var(--text);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    width: 100%;
+  }
+
+  input:focus {
+    border-color: var(--green);
+    box-shadow: 0 0 0 3px var(--green-dim);
+  }
+
+  input::placeholder { color: var(--muted); }
+
+  /* Message inputs */
+  .msg-grid {
+    display: grid;
+    grid-template-columns: 180px 1fr;
+    gap: 16px;
+    margin-bottom: 16px;
+  }
+
+  @media (max-width: 600px) { .msg-grid { grid-template-columns: 1fr; } }
+
+  /* URL grid */
+  .url-grid {
+    display: grid;
+    grid-template-columns: 180px 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 16px;
+  }
+
+  @media (max-width: 700px) { .url-grid { grid-template-columns: 1fr; } }
+
+  /* Buttons */
+  .btn-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 4px;
+  }
+
+  .btn {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    font-weight: 500;
+    padding: 12px 22px;
+    border-radius: 10px;
+    border: none;
+    cursor: pointer;
+    transition: all 0.2s;
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    letter-spacing: 0.5px;
+  }
+
+  .btn::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: white;
+    opacity: 0;
+    transition: opacity 0.15s;
+  }
+
+  .btn:hover::after { opacity: 0.05; }
+  .btn:active { transform: scale(0.97); }
+
+  .btn-primary {
+    background: var(--green);
+    color: #050f05;
+    box-shadow: 0 4px 20px var(--green-mid);
+  }
+
+  .btn-primary:hover { box-shadow: 0 4px 28px var(--green-glow); }
+
+  .btn-outline {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--text);
+  }
+
+  .btn-outline:hover { border-color: var(--green); color: var(--green); }
+
+  .btn-ghost {
+    background: var(--green-dim);
+    border: 1px solid var(--green-mid);
+    color: var(--green);
+  }
+
+  .btn-ghost:hover { background: var(--green-mid); box-shadow: 0 0 16px var(--green-dim); }
+
+  .btn .icon { font-size: 15px; }
+
+  /* Loading spinner in button */
+  .btn.loading .icon { animation: spin 0.8s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* API Methods grid */
+  .methods-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+
+  @media (max-width: 580px) { .methods-grid { grid-template-columns: 1fr; } }
+
+  .method-btn {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px 20px;
+    color: var(--text);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    cursor: pointer;
+    transition: all 0.25s;
+    text-align: left;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .method-btn::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 3px;
+    background: var(--green);
+    transform: scaleY(0);
+    transform-origin: bottom;
+    transition: transform 0.25s;
+  }
+
+  .method-btn:hover {
+    border-color: var(--green);
+    background: var(--card);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px #0006;
+  }
+
+  .method-btn:hover::before { transform: scaleY(1); }
+  .method-btn:active { transform: translateY(0); }
+
+  .method-name {
+    font-weight: 500;
+    color: var(--green);
+    font-size: 14px;
+  }
+
+  .method-desc {
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 0.5px;
+  }
+
+  .method-badge {
+    position: absolute;
+    top: 12px; right: 14px;
+    font-size: 9px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--muted);
+    background: var(--bg);
+    border: 1px solid var(--border);
+    padding: 2px 7px;
+    border-radius: 20px;
+  }
+
+  /* Response area */
+  .response-label-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+  }
+
+  .response-meta {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 11px;
+    color: var(--muted);
+  }
+
+  .response-method-tag {
+    background: var(--green-dim);
+    border: 1px solid var(--green-mid);
+    color: var(--green);
+    padding: 2px 10px;
+    border-radius: 20px;
+    font-size: 10px;
+    letter-spacing: 1px;
+    display: none;
+  }
+
+  .response-method-tag.visible { display: inline-block; }
+
+  textarea {
+    width: 100%;
+    min-height: 220px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 18px;
+    color: var(--accent);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    line-height: 1.7;
+    resize: vertical;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  textarea:focus { border-color: var(--green-mid); }
+
+  .response-placeholder {
+    color: var(--muted) !important;
+    font-style: normal;
+  }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    bottom: 32px;
+    right: 32px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 20px;
+    font-size: 13px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    z-index: 1000;
+    transform: translateY(20px);
+    opacity: 0;
+    transition: all 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+    max-width: 320px;
+    box-shadow: 0 16px 40px #0008;
+  }
+
+  .toast.show { transform: translateY(0); opacity: 1; }
+  .toast.success { border-color: var(--green); }
+  .toast.error { border-color: var(--danger); }
+  .toast.success .toast-icon { color: var(--green); }
+  .toast.error .toast-icon { color: var(--danger); }
+
+  /* Divider */
+  .divider {
+    height: 1px;
+    background: var(--border);
+    margin: 20px 0;
+  }
+
+  /* Copy button */
+  .copy-btn {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    padding: 5px 12px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--muted);
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .copy-btn:hover { border-color: var(--green); color: var(--green); }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--muted); }
+
+  /* Scan animation on load */
+  .scan-line {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--green), transparent);
+    z-index: 999;
+    animation: scanOnce 1.2s ease-out both;
+    pointer-events: none;
+  }
+
+  @keyframes scanOnce {
+    0% { top: 0; opacity: 1; }
+    100% { top: 100%; opacity: 0; }
+  }
+
+  /* Request indicator */
+  .req-indicator {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    color: var(--muted);
+    transition: all 0.3s;
+  }
+
+  .req-indicator.active { color: var(--green); }
+  .req-indicator .dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+  .req-indicator.active .dot { animation: blink 0.6s infinite; }
+</style>
+</head>
+<body>
+
+<div class="scan-line"></div>
+
+<div class="container">
+
+  <!-- Header -->
+  <header>
+    <div class="logo-row">
+      <div class="logo-icon">
+        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M12 2C6.48 2 2 6.48 2 12C2 13.85 2.51 15.58 3.39 17.07L2 22L7.12 20.65C8.55 21.49 10.22 22 12 22C17.52 22 22 17.52 22 12C22 6.48 17.52 2 12 2Z" fill="#050f05"/>
+          <path d="M17.5 14.9C17.3 14.8 16.2 14.25 16 14.18C15.8 14.12 15.65 14.08 15.5 14.28C15.35 14.48 14.92 15 14.78 15.15C14.65 15.3 14.5 15.32 14.3 15.22C13.15 14.65 12.38 14.2 11.6 12.9C11.38 12.52 11.85 12.55 12.28 11.7C12.35 11.55 12.32 11.43 12.27 11.33C12.22 11.22 11.75 10.12 11.57 9.68C11.38 9.25 11.2 9.31 11.05 9.3C10.92 9.29 10.77 9.29 10.62 9.29C10.47 9.29 10.23 9.34 10.02 9.54C9.82 9.74 9.25 10.27 9.25 11.37C9.25 12.47 10.05 13.53 10.15 13.68C10.26 13.83 11.73 16.07 13.95 17.01C15.56 17.69 16.18 17.75 16.96 17.63C17.43 17.56 18.4 17.03 18.59 16.44C18.79 15.86 18.79 15.36 18.74 15.25C18.69 15.14 18.54 15.1 17.5 14.9Z" fill="#00e676"/>
+        </svg>
+      </div>
+      <h1>GREEN<span>-API</span></h1>
+    </div>
+    <div class="subtitle">WhatsApp Integration Console</div>
+    <div class="status-bar">
+      <div class="status-dot" id="statusDot"></div>
+      <span id="statusText">Not connected</span>
+    </div>
+  </header>
+
+  <!-- Instance Config -->
+  <div class="card">
+    <div class="card-label">01 &mdash; Instance Configuration</div>
+    <div class="input-grid">
+      <div class="field">
+        <label>idInstance</label>
+        <input type="text" id="idInstance" placeholder="1234567890" autocomplete="off">
+      </div>
+      <div class="field">
+        <label>ApiTokenInstance</label>
+        <input type="password" id="apiToken" placeholder="••••••••••••••••••••">
+      </div>
+    </div>
+  </div>
+
+  <!-- API Methods -->
+  <div class="card">
+    <div class="card-label">02 &mdash; Instance Methods</div>
+    <div class="methods-grid">
+      <button class="method-btn" onclick="callGetSettings()">
+        <div class="method-name">getSettings</div>
+        <div class="method-desc">Retrieve instance settings</div>
+        <span class="method-badge">GET</span>
+      </button>
+      <button class="method-btn" onclick="callGetStateInstance()">
+        <div class="method-name">getStateInstance</div>
+        <div class="method-desc">Check authorization state</div>
+        <span class="method-badge">GET</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Send Message -->
+  <div class="card">
+    <div class="card-label">03 &mdash; Send Message</div>
+    <div class="msg-grid">
+      <div class="field">
+        <label>Phone number</label>
+        <input type="text" id="phoneNumber" placeholder="79001234567">
+      </div>
+      <div class="field">
+        <label>Message text</label>
+        <input type="text" id="messageText" placeholder="Hello from GREEN-API!">
+      </div>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-primary" onclick="callSendMessage()">
+        <span class="icon">💬</span> sendMessage
+      </button>
+    </div>
+  </div>
+
+  <!-- Send File By URL -->
+  <div class="card">
+    <div class="card-label">04 &mdash; Send File By URL</div>
+    <div class="url-grid">
+      <div class="field">
+        <label>Phone number</label>
+        <input type="text" id="filePhone" placeholder="79001234567">
+      </div>
+      <div class="field">
+        <label>File URL</label>
+        <input type="text" id="fileUrl" placeholder="https://example.com/file.pdf">
+      </div>
+      <div class="field">
+        <label>File name</label>
+        <input type="text" id="fileName" placeholder="document.pdf">
+      </div>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-ghost" onclick="callSendFileByUrl()">
+        <span class="icon">📎</span> sendFileByUrl
+      </button>
+    </div>
+  </div>
+
+  <!-- Response -->
+  <div class="card">
+    <div class="response-label-row">
+      <div class="card-label" style="margin-bottom:0">05 &mdash; Response</div>
+      <div style="display:flex;align-items:center;gap:10px">
+        <div class="req-indicator" id="reqIndicator">
+          <div class="dot"></div>
+          <span id="reqText">Idle</span>
+        </div>
+        <span class="response-method-tag" id="responseMethodTag"></span>
+        <button class="copy-btn" onclick="copyResponse()">⎘ Copy</button>
+      </div>
+    </div>
+    <textarea id="responseArea" readonly placeholder="// Response will appear here...&#10;// Select a method above to get started."></textarea>
+  </div>
+
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast">
+  <span class="toast-icon" id="toastIcon"></span>
+  <span id="toastMsg"></span>
+</div>
+
+<script>
+  const BASE = (id, token) => `https://api.green-api.com/waInstance${id}`;
+
+  function getCredentials() {
+    const id = document.getElementById('idInstance').value.trim();
+    const token = document.getElementById('apiToken').value.trim();
+    if (!id || !token) {
+      showToast('Please enter idInstance and ApiTokenInstance', 'error');
+      return null;
+    }
+    return { id, token };
+  }
+
+  function setResponse(methodName, data) {
+    const area = document.getElementById('responseArea');
+    const tag = document.getElementById('responseMethodTag');
+    const text = typeof data === 'string' ? data : JSON.stringify(data, null, 2);
+    area.value = text;
+    area.classList.remove('response-placeholder');
+    tag.textContent = methodName;
+    tag.classList.add('visible');
+  }
+
+  function setLoading(on, methodName = '') {
+    const ind = document.getElementById('reqIndicator');
+    const txt = document.getElementById('reqText');
+    if (on) {
+      ind.classList.add('active');
+      txt.textContent = `${methodName}...`;
+    } else {
+      ind.classList.remove('active');
+      txt.textContent = 'Idle';
+    }
+  }
+
+  function updateStatus(connected) {
+    const dot = document.getElementById('statusDot');
+    const text = document.getElementById('statusText');
+    dot.className = 'status-dot ' + (connected ? 'connected' : connected === false ? 'error' : '');
+    text.textContent = connected === true ? 'Connected' : connected === false ? 'Error' : 'Not connected';
+  }
+
+  function showToast(msg, type = 'success') {
+    const toast = document.getElementById('toast');
+    const icon = document.getElementById('toastIcon');
+    const msgEl = document.getElementById('toastMsg');
+    icon.textContent = type === 'success' ? '✓' : '✕';
+    msgEl.textContent = msg;
+    toast.className = 'toast ' + type + ' show';
+    setTimeout(() => toast.classList.remove('show'), 3200);
+  }
+
+  async function apiFetch(url, options = {}) {
+    const res = await fetch(url, options);
+    if (!res.ok) throw new Error(`HTTP ${res.status}: ${res.statusText}`);
+    return res.json();
+  }
+
+  async function callGetSettings() {
+    const creds = getCredentials();
+    if (!creds) return;
+    setLoading(true, 'getSettings');
+    try {
+      const url = `https://api.green-api.com/waInstance${creds.id}/getSettings/${creds.token}`;
+      const data = await apiFetch(url);
+      setResponse('getSettings', data);
+      updateStatus(true);
+      showToast('getSettings — success', 'success');
+    } catch (e) {
+      setResponse('getSettings', { error: e.message });
+      updateStatus(false);
+      showToast('getSettings — ' + e.message, 'error');
+    }
+    setLoading(false);
+  }
+
+  async function callGetStateInstance() {
+    const creds = getCredentials();
+    if (!creds) return;
+    setLoading(true, 'getStateInstance');
+    try {
+      const url = `https://api.green-api.com/waInstance${creds.id}/getStateInstance/${creds.token}`;
+      const data = await apiFetch(url);
+      setResponse('getStateInstance', data);
+      const connected = data.stateInstance === 'authorized';
+      updateStatus(connected);
+      showToast('getStateInstance — ' + (data.stateInstance || 'ok'), 'success');
+    } catch (e) {
+      setResponse('getStateInstance', { error: e.message });
+      updateStatus(false);
+      showToast('getStateInstance — ' + e.message, 'error');
+    }
+    setLoading(false);
+  }
+
+  async function callSendMessage() {
+    const creds = getCredentials();
+    if (!creds) return;
+    const phone = document.getElementById('phoneNumber').value.trim();
+    const message = document.getElementById('messageText').value.trim();
+    if (!phone || !message) {
+      showToast('Enter phone number and message', 'error');
+      return;
+    }
+    setLoading(true, 'sendMessage');
+    try {
+      const url = `https://api.green-api.com/waInstance${creds.id}/sendMessage/${creds.token}`;
+      const data = await apiFetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ chatId: `${phone}@c.us`, message })
+      });
+      setResponse('sendMessage', data);
+      showToast('Message sent!', 'success');
+    } catch (e) {
+      setResponse('sendMessage', { error: e.message });
+      showToast('sendMessage — ' + e.message, 'error');
+    }
+    setLoading(false);
+  }
+
+  async function callSendFileByUrl() {
+    const creds = getCredentials();
+    if (!creds) return;
+    const phone = document.getElementById('filePhone').value.trim();
+    const url_file = document.getElementById('fileUrl').value.trim();
+    const name = document.getElementById('fileName').value.trim();
+    if (!phone || !url_file || !name) {
+      showToast('Fill in all file sending fields', 'error');
+      return;
+    }
+    setLoading(true, 'sendFileByUrl');
+    try {
+      const url = `https://api.green-api.com/waInstance${creds.id}/sendFileByUrl/${creds.token}`;
+      const data = await apiFetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ chatId: `${phone}@c.us`, urlFile: url_file, fileName: name })
+      });
+      setResponse('sendFileByUrl', data);
+      showToast('File sent!', 'success');
+    } catch (e) {
+      setResponse('sendFileByUrl', { error: e.message });
+      showToast('sendFileByUrl — ' + e.message, 'error');
+    }
+    setLoading(false);
+  }
+
+  function copyResponse() {
+    const text = document.getElementById('responseArea').value;
+    if (!text || text.startsWith('//')) return;
+    navigator.clipboard.writeText(text).then(() => showToast('Copied to clipboard', 'success'));
+  }
+</script>
+</body>
+</html>
